@@ -1,0 +1,2 @@
+-keep class com.vlccarbon.tv.** { *; }
+-keep class org.videolan.libvlc.** { *; }

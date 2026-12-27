@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>VLC Carbon TV</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-overscan="3">
+  <!-- 1. SAVED SERVERS PICKER -->
+  <section id="view-servers" class="view active">
+    <div class="center-shell">
+      <div class="brand-row">
+        <div class="brand-dot"></div>
+        <h1>VLC CARBON <span class="badge-tv">TV</span></h1>
+      </div>
+      <p class="subtitle">Select a Jellyfin server (up to 5 saved) or add a new one.</p>
+      <div id="server-list" class="server-grid"></div>
+      <div class="action-bar">
+        <button id="btn-add-server" class="btn primary focusable" data-action="open-add-chooser">+ Add Server</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. OPTION 3 ADD SERVER CHOOSER -->
+  <section id="view-add-chooser" class="view">
+    <div class="center-shell">
+      <h2>Add Jellyfin Server</h2>
+      <p class="subtitle">Choose how you want to sign in on your TV.</p>
+      <div class="chooser-grid">
+        <div class="chooser-card focusable" data-action="choose-qr">
+          <div class="chooser-icon">QR</div>
+          <h3>Scan QR with Phone</h3>
+          <p>Open a private local pairing page on your phone to send credentials or trigger Quick Connect.</p>
+        </div>
+        <div class="chooser-card focusable" data-action="choose-qc">
+          <div class="chooser-icon">QC</div>
+          <h3>Quick Connect</h3>
+          <p>Auto-discover your LAN Jellyfin server and approve a 6-digit code from your phone or browser.</p>
+        </div>
+        <div class="chooser-card focusable" data-action="choose-manual">
+          <div class="chooser-icon">KB</div>
+          <h3>Type on TV</h3>
+          <p>Enter your server URL, username, and password using the on-screen keyboard.</p>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button class="btn ghost focusable" data-action="back">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TV-HOSTED QR PAIRING -->
+  <section id="view-qr-pair" class="view">
+    <div class="center-shell">
+      <h2>Scan QR with Your Phone</h2>
+      <p class="subtitle">Connect your phone to the same Wi-Fi, scan the code, and send your login or Quick Connect URL.</p>
+      <div class="qr-panel">
+        <div id="qr-pair-box" class="qr-box"></div>
+        <div class="qr-meta">
+          <div class="meta-label">Local Pairing URL</div>
+          <div id="qr-pair-url" class="meta-value">Starting local server...</div>
+          <div id="qr-pair-status" class="status-pill">Waiting for phone...</div>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button class="btn ghost focusable" data-action="back">Cancel &amp; Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. QUICK CONNECT + UDP DISCOVERY -->
+  <section id="view-quick-connect" class="view">
+    <div class="center-shell">
+      <h2>Jellyfin Quick Connect</h2>
+      <div id="qc-discover-panel">
+        <p class="subtitle">Scanning your local network (UDP 7359) for Jellyfin servers...</p>
+        <div id="qc-discovered-list" class="server-grid"></div>
+        <div class="inline-form">
+          <input id="qc-url-input" class="tv-input focusable" type="url" placeholder="Or enter http://192.168.1.10:8096">
+          <button class="btn primary focusable" data-action="qc-start-manual">Start Quick Connect</button>
+          <button class="btn ghost focusable" data-action="qc-rescan">Rescan LAN</button>
+        </div>
+      </div>
+      <div id="qc-code-panel" class="hidden">
+        <p id="qc-server-label" class="subtitle"></p>
+        <div class="qr-panel">
+          <div id="qc-qr-box" class="qr-box"></div>
+          <div class="qr-meta">
+            <div class="meta-label">Enter this code in Jellyfin Quick Connect</div>
+            <div id="qc-code-display" class="qc-code">------</div>
+            <div id="qc-status" class="status-pill">Waiting for approval...</div>
+          </div>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button class="btn ghost focusable" data-action="back">Cancel &amp; Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MANUAL TYPE ON TV -->
+  <section id="view-manual-login" class="view">
+    <div class="center-shell narrow">
+      <h2>Sign In on TV</h2>
+      <div class="form-stack">
+        <label>Server URL</label>
+        <input id="man-url" class="tv-input focusable" type="url" placeholder="http://192.168.1.10:8096">
+        <label>Display Name (optional)</label>
+        <input id="man-name" class="tv-input focusable" type="text" placeholder="Homelab">
+        <label>Username</label>
+        <input id="man-user" class="tv-input focusable" type="text" placeholder="Username">
+        <label>Password</label>
+        <input id="man-pass" class="tv-input focusable" type="password" placeholder="Password (optional)">
+      </div>
+      <div id="man-status" class="form-msg"></div>
+      <div class="action-bar">
+        <button class="btn primary focusable" data-action="manual-submit">Sign In</button>
+        <button class="btn ghost focusable" data-action="back">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. HOME BROWSER -->
+  <section id="view-home" class="view">
+    <header class="top-nav">
+      <div class="nav-brand">
+        <div class="brand-dot small"></div>
+        <span id="active-server-title">VLC Carbon</span>
+      </div>
+      <nav class="nav-pills">
+        <button class="pill focusable active" data-action="nav-home">Home</button>
+        <button class="pill focusable" data-action="nav-search">Search</button>
+        <button class="pill focusable" data-action="nav-servers">Servers</button>
+        <button class="pill focusable" data-action="nav-settings">Settings</button>
+      </nav>
+    </header>
+    <div id="home-scroll" class="rows-container">
+      <div id="home-loading" class="loading-state">Loading your library...</div>
+      <div id="home-rows"></div>
+    </div>
+  </section>
+
+  <!-- 7. ITEM / SERIES DETAIL -->
+  <section id="view-detail" class="view">
+    <div class="detail-backdrop" id="detail-backdrop"></div>
+    <div class="detail-content">
+      <button class="btn ghost small focusable" data-action="back">&larr; Back</button>
+      <h2 id="detail-title"></h2>
+      <div id="detail-meta" class="detail-meta"></div>
+      <p id="detail-overview" class="detail-overview"></p>
+      <div id="detail-actions" class="action-bar left"></div>
+      <div id="season-pills" class="season-pills"></div>
+      <div id="episode-list" class="episode-row"></div>
+    </div>
+  </section>
+
+  <!-- 8. SEARCH -->
+  <section id="view-search" class="view">
+    <div class="center-shell wide">
+      <div class="inline-form">
+        <button class="btn ghost focusable" data-action="back">&larr; Back</button>
+        <input id="search-input" class="tv-input focusable" type="text" placeholder="Search movies, shows, episodes...">
+        <button class="btn primary focusable" data-action="run-search">Search</button>
+      </div>
+      <div id="search-results" class="poster-grid"></div>
+    </div>
+  </section>
+
+  <!-- 9. SETTINGS -->
+  <section id="view-settings" class="view">
+    <div class="center-shell narrow">
+      <h2>TV Settings</h2>
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Overscan-Safe Margins</div>
+          <div class="setting-desc">Prevents UI clipping on older TVs.</div>
+        </div>
+        <div class="pill-group">
+          <button class="pill focusable" data-action="set-overscan" data-val="0">0%</button>
+          <button class="pill focusable" data-action="set-overscan" data-val="3">3%</button>
+          <button class="pill focusable" data-action="set-overscan" data-val="5">5%</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Intro &amp; Outro Skipper</div>
+          <div class="setting-desc">Uses MediaSegments, legacy IntroSkipper, and MKV chapters.</div>
+        </div>
+        <button id="toggle-skipper" class="pill focusable" data-action="toggle-skipper">ON</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Auto-Next Episode</div>
+          <div class="setting-desc">Automatically queues the next episode across seasons.</div>
+        </div>
+        <button id="toggle-autonext" class="pill focusable" data-action="toggle-autonext">ON</button>
+      </div>
+      <div class="action-bar">
+        <button class="btn ghost focusable" data-action="back">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. VIDEO PLAYER OVERLAY -->
+  <section id="view-player" class="view player-view">
+    <div id="skip-banner" class="skip-banner hidden">
+      <button id="btn-skip-segment" class="btn primary focusable" data-action="player-skip-segment">Skip Intro</button>
+    </div>
+
+    <div id="upnext-card" class="upnext-card hidden">
+      <div class="meta-label">UP NEXT</div>
+      <div id="upnext-title" class="upnext-title"></div>
+      <div id="upnext-countdown" class="upnext-sub"></div>
+      <div class="action-bar left">
+        <button class="btn primary small focusable" data-action="player-play-next">Play Now</button>
+        <button class="btn ghost small focusable" data-action="player-cancel-next">Cancel</button>
+      </div>
+    </div>
+
+    <div id="player-hud" class="player-hud">
+      <div class="hud-top">
+        <div>
+          <div id="player-title" class="hud-title"></div>
+          <div id="player-subtitle" class="hud-sub"></div>
+        </div>
+        <div id="player-buffer" class="status-pill hidden">Buffering...</div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="seek-row">
+          <span id="time-current">0:00</span>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+            <div id="chapter-markers" class="chapter-markers"></div>
+          </div>
+          <span id="time-total">0:00</span>
+        </div>
+        <div class="hud-controls">
+          <button class="pill focusable" data-action="player-rew">-10s</button>
+          <button id="btn-playpause" class="pill primary focusable" data-action="player-toggle">Pause</button>
+          <button class="pill focusable" data-action="player-ff">+10s</button>
+          <button class="pill focusable" data-action="player-audio">Audio</button>
+          <button class="pill focusable" data-action="player-subs">Subtitles</button>
+          <button id="btn-hud-next" class="pill focusable hidden" data-action="player-play-next">Next Ep</button>
+          <button class="pill focusable" data-action="player-stop">Exit</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="track-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3 id="track-modal-title">Tracks</h3>
+        <div id="track-modal-list" class="track-list"></div>
+        <button class="btn ghost focusable" data-action="close-modal">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RENAME SERVER MODAL -->
+  <div id="modal-rename" class="modal hidden">
+    <div class="modal-card">
+      <h3>Rename Server</h3>
+      <input id="rename-input" class="tv-input focusable" type="text" placeholder="Server display name">
+      <div class="action-bar">
+        <button class="btn primary focusable" data-action="confirm-rename">Save</button>
+        <button class="btn ghost focusable" data-action="close-modal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
